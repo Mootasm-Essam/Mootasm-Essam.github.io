@@ -88,12 +88,13 @@
 
   /* ---------- sound: one reel is heard at a time ---------- */
   const sound = (() => {
-    let ac, shut, motor;
+    let ac, shut, motor, water, creaks, last = -1;
     const load = async name => ac.decodeAudioData(await (await fetch(`sound/${name}.mp3`)).arrayBuffer());
     return {
       async wake() {
         if (ac) return ac.resume();
         ac = new AudioContext();
+        if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhones: heard with the ring switch on silent too, like the films
         try {
           const [a, b] = await Promise.all([load('shutter'), load('projector')]);
           shut = a;
@@ -102,6 +103,14 @@
           const loop = Object.assign(ac.createBufferSource(), { buffer: b, loop: true });
           loop.connect(motor).connect(ac.destination);
           loop.start();
+          // About: the water goes round without a gap (tools/sea.py), and starts silent
+          const [sea, rope] = await Promise.all([load('sea'), load('rope')]);
+          creaks = rope;
+          water = ac.createGain();
+          water.gain.value = 0;
+          const waves = Object.assign(ac.createBufferSource(), { buffer: sea, loop: true, loopStart: .15, loopEnd: 24.15 });
+          waves.connect(water).connect(ac.destination);
+          waves.start(0, .15);
         } catch { /* the reels still have their own sound */ }
       },
       shutter() {
@@ -113,6 +122,16 @@
         s.start();
       },
       motor(v) { motor?.gain.setTargetAtTime(v, ac.currentTime, .12); },
+      sea(v) { water?.gain.setTargetAtTime(v, ac.currentTime, v ? .6 : .25); },
+      // a rope takes the strain as the boat leans over; never the same creak twice in a row
+      rope() {
+        if (!creaks) return;
+        last = (last + 1 + Math.floor(Math.random() * 5)) % 6;
+        const s = Object.assign(ac.createBufferSource(), { buffer: creaks });
+        s.connect(water);
+        s.start(0, last * 2.4 + .03, 2.4);
+      },
+      hush() { ac?.suspend(); },
     };
   })();
 
@@ -177,7 +196,7 @@
   };
   $$('[data-sound]').forEach(b => { b.onclick = () => setSound(!loud); });
   $('[data-motion]').onclick = () => setStill(!still);
-  document.addEventListener('visibilitychange', () => { reels.forEach(roll); listen(); if (loud && !document.hidden) sound.wake(); });
+  document.addEventListener('visibilitychange', () => { reels.forEach(roll); listen(); if (document.hidden) sound.hush(); else if (loud) sound.wake(); });
 
   /* ---------- the eye: circles turning around it, faster as you scroll ---------- */
   const NS = 'http://www.w3.org/2000/svg';
@@ -488,9 +507,11 @@
   /* ---------- about ---------- */
   const about = $('#about'), scene = calm ? null : makeScene($('#scene'));
   const sail = dt => {
+    const b = about.getBoundingClientRect(), share = clamp(0, (Math.min(b.bottom, innerHeight) - Math.max(b.top, 0)) / innerHeight, 1); // how much of the screen is About
+    sound.sea(loud && !still && !dlg.open ? share : 0);
     if (!scene?.seen) return;
-    const b = about.getBoundingClientRect();
-    scene.draw(dt, clamp(0, -b.top / Math.max(1, b.height - innerHeight), 1));
+    const leans = scene.draw(dt, clamp(0, -b.top / Math.max(1, b.height - innerHeight), 1));
+    if (leans && share > .4) sound.rope();
   };
   // each service opens the work that proves it
   $$('[data-show]').forEach(b => { b.onclick = () => { show(b.dataset.show); $('#work').scrollIntoView(); }; });

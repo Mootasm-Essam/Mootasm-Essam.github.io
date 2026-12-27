@@ -192,7 +192,7 @@ h1 span { display: inline-block; }
 /* about: the scene stays on screen while the words pass in front */
 .about { padding-block: 0; display: grid; }
 .scene { grid-area: 1 / 1; position: sticky; top: 0; height: 100svh; margin-inline: calc(var(--side) * -1); overflow: hidden; background: var(--black); }
-.scene img { position: absolute; right: 0; top: 0; width: 62%; height: 100%; object-fit: cover; object-position: 50% 34%; -webkit-mask: linear-gradient(90deg, transparent, #000 45%); mask: linear-gradient(90deg, transparent, #000 45%); }
+.scene img { position: absolute; right: 0; top: 0; width: auto; height: 100%; -webkit-mask: linear-gradient(90deg, transparent, #000 16%); mask: linear-gradient(90deg, transparent, #000 16%); }
 .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .say { grid-area: 1 / 1; position: relative; z-index: 1; width: min(560px, 44vw); }
 .part { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; transition: opacity .9s var(--ease), transform .9s var(--ease); }
@@ -291,11 +291,11 @@ dialog::backdrop { background: #000; }
 }
 /* phones, and tablets held upright: the scene first, the words come up over it (scene.js uses the same rule) */
 @media (max-width: 760px), (max-aspect-ratio: 105/100) {
-  .scene { height: 78svh; }
-  .scene img { width: 100%; -webkit-mask: linear-gradient(#000 50%, transparent); mask: linear-gradient(#000 50%, transparent); }
-  .say { width: 100vw; margin-inline: calc(var(--side) * -1); padding-top: 46svh; }
+  .scene { --tall: min(141.4vw, 100svh); height: var(--tall); } /* the whole photograph, 1 : 1.414 */
+  .scene img { left: 0; margin: auto; -webkit-mask: linear-gradient(#000 88%, transparent); mask: linear-gradient(#000 88%, transparent); }
+  .say { width: 100vw; margin-inline: calc(var(--side) * -1); padding-top: calc(min(141.4vw, 100svh) - 44px); }
   .part { min-height: 0; padding: 0 var(--side) 64px; background: var(--black); }
-  .part:first-child { padding-top: 120px; background: linear-gradient(transparent, #0b0b0bd9 110px, var(--black) 260px); }
+  .part:first-child { padding-top: 64px; background: linear-gradient(transparent, var(--black) 48px); }
   .part:not(.in) { transform: none; }
 }
 @media (max-width: 430px) {

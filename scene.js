@@ -1,5 +1,6 @@
 // The About scene: one photograph, moving. The boat rocks while the far bank stays still, the water
-// glitters, a light passes over the deck, and the camera moves in on Mootasm as you scroll.
+// glitters, a light passes over the deck, and the camera moves in a little on Mootasm as you scroll.
+// The whole photograph is always in view.
 // Pictures: about/back.jpg (the scene without him), about/me.webp (him, with the end of the yard and the rope beside him), about/depth.png (how near things are).
 window.makeScene = host => {
   const canvas = document.createElement('canvas');
@@ -19,7 +20,7 @@ window.makeScene = host => {
     // where a point at depth d is seen from, once the camera and the boat have moved
     vec2 seen(vec2 q, float d) {
       vec2 face = vec2(.47, .37), bank = vec2(.5, .79);
-      q = face + (q - face) / (1. + p * (.2 + .12 * d));
+      q = face + (q - face) / (1. + p * (.05 + .05 * d));
       float a = d * (sin(t * .62) * .021 + sin(t * 1.07 + 1.3) * .007);
       vec2 r = (q - bank) * vec2(.707, 1.);
       r = mat2(cos(a), -sin(a), sin(a), cos(a)) * r;
@@ -28,36 +29,39 @@ window.makeScene = host => {
       return q + lean * d * vec2(.022, .01);
     }
 
+    // the boat's movement shows a sliver past the edges: the picture is mirrored there
+    vec2 fold(vec2 v) { return 1. - abs(1. - abs(v)); }
+
     void main() {
       vec2 px = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
       vec2 q = (px - box.xy) / box.zw;
 
-      float d = texture2D(near, q).r;
+      float d = texture2D(near, fold(q)).r;
       vec2 s = seen(q, d);
-      for (int i = 0; i < 3; i++) { d = texture2D(near, s).r; s = seen(q, d); }
+      for (int i = 0; i < 3; i++) { d = texture2D(near, fold(s)).r; s = seen(q, d); }
 
       float water = smoothstep(.79, .81, s.y) * (1. - smoothstep(.5, .66, d));
       float reach = .35 + (s.y - .79) * 5.;
       s.x += water * reach * (sin(s.y * 240. + t * 2.3) * .0016 + sin(s.y * 95. - t * 1.4 + s.x * 26.) * .0026);
       s.y += water * sin(s.x * 70. + t * 1.9) * .0014;
-      float c = texture2D(back, s).r;
+      float c = texture2D(back, fold(s)).r;
 
       // town lights and their reflections flicker
       float cell = floor(s.x * 70.), beat = t * 2.4 + hash(vec2(cell, 1.)) * 9.;
       float flick = mix(hash(vec2(cell, floor(beat))), hash(vec2(cell, floor(beat) + 1.)), smoothstep(0., 1., fract(beat)));
       c *= 1. + smoothstep(.45, .95, c) * smoothstep(.76, .79, s.y) * (1. - smoothstep(.93, .97, s.y)) * (flick - .45) * .75;
 
-      vec4 him = texture2D(me, seen(q, .6));
+      vec4 him = texture2D(me, fold(seen(q, .6)));
       c = mix(c, him.r, him.a);
 
       // a passing light, every ten seconds
       float pass = fract(t / 10.) * 2.6 - .8;
       c *= 1. + .55 * exp(-pow((q.x + (q.y - .5) * .25 - pass) * 4.2, 2.));
 
-      // into the dark: at the left behind the words on wide screens, at the foot on narrow ones
+      // into the dark: at the left towards the words on wide screens, at the foot on narrow ones
       vec2 u = px / size;
-      c *= mix(1. - smoothstep(.56, .97, u.y), smoothstep(.0, .34, q.x + (.62 - q.y) * .12) * (1. - smoothstep(.9, 1., u.y)), wide);
-      c *= smoothstep(0., .1, u.y);
+      c *= mix((1. - smoothstep(.9, 1., u.y)) * smoothstep(-.02, .02, q.x) * (1. - smoothstep(.98, 1.02, q.x)), smoothstep(-.01, .17, q.x) * (1. - smoothstep(.95, 1., u.y)), wide);
+      c *= smoothstep(0., .06, u.y);
       c += (hash(px + fract(t) * 91.) - .5) * .05 * (.35 + c);
       gl_FragColor = vec4(mix(vec3(.043), vec3(1.), clamp(c, 0., 1.)), 1.);
     }`;
@@ -97,7 +101,9 @@ window.makeScene = host => {
   });
 
   const narrow = matchMedia('(max-width: 760px), (max-aspect-ratio: 105/100)'); // as in style.css
-  let ready = false, time = 0, x = 0, y = 0, wantX = 0, wantY = 0;
+  // the boat's lean, as in the shader; a rope creaks each time it turns back
+  const lean = t => Math.sin(t * .62) * .021 + Math.sin(t * 1.07 + 1.3) * .007;
+  let ready = false, time = 0, way = 1, x = 0, y = 0, wantX = 0, wantY = 0;
   Promise.all([load('back', 'about/back.jpg', 0), load('me', 'about/me.webp', 1), load('near', 'about/depth.png', 2)]).then(() => {
     host.append(canvas);
     ready = true;
@@ -110,17 +116,19 @@ window.makeScene = host => {
   return {
     seen: false,
     draw(dt, p) {
-      if (!ready) return;
+      if (!ready) return false;
+      const from = lean(time);
       time += dt / 1000;
+      const now = Math.sign(lean(time) - from) || way, turned = now !== way;
+      way = now;
       const ease = 1 - Math.exp(-dt / 420);
       x += (wantX - x) * ease;
       y += (wantY - y) * ease;
       const k = Math.min(devicePixelRatio || 1, 1.5), W = Math.round(host.clientWidth * k), H = Math.round(host.clientHeight * k);
       if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; gl.viewport(0, 0, W, H); }
       const wide = !narrow.matches;
-      // wide: fills the right of the screen. narrow: fills it, with him in the middle
-      const w = wide ? Math.max(W * .62, H * .74) : Math.max(W * 1.12, H * .707), h = w / .707;
-      const left = wide ? W - w * .96 : W / 2 - w * .47, top = -(h - H) * (wide ? .55 : .3);
+      // the photograph is as tall as the screen and never cut: at the right on wide screens, in the middle on narrow ones
+      const h = H, w = h * .707, left = wide ? W - w : (W - w) / 2, top = 0;
       gl.uniform2f(U.size, W, H);
       gl.uniform2f(U.lean, x, y);
       gl.uniform4f(U.box, left, top, w, h);
@@ -128,6 +136,7 @@ window.makeScene = host => {
       gl.uniform1f(U.p, p);
       gl.uniform1f(U.wide, wide ? 1 : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      return turned; // true at the end of a lean
     },
   };
 };
