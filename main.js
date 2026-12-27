@@ -89,12 +89,21 @@
   /* ---------- sound: one reel is heard at a time ---------- */
   const sound = (() => {
     let ac, shut, motor, water, creaks, last = -1;
-    const load = async name => ac.decodeAudioData(await (await fetch(`sound/${name}.mp3`)).arrayBuffer());
+    const load = async name => ac.decodeAudioData(await (await fetch(`sound/${name}.mp3`, { priority: 'high' })).arrayBuffer());
     return {
       async wake() {
         if (ac) return ac.resume();
         ac = new AudioContext();
         if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhones: heard with the ring switch on silent too, like the films
+        // About: asked for first, so it is there before the visitor is. The water goes round without a gap (tools/sea.py) and starts silent
+        load('sea').then(sea => {
+          water = ac.createGain();
+          water.gain.value = 0;
+          const waves = Object.assign(ac.createBufferSource(), { buffer: sea, loop: true, loopStart: .15, loopEnd: 24.15 });
+          waves.connect(water).connect(ac.destination);
+          waves.start(0, .15);
+          return load('rope');
+        }).then(rope => { creaks = rope; }).catch(() => {});
         try {
           const [a, b] = await Promise.all([load('shutter'), load('projector')]);
           shut = a;
@@ -103,14 +112,6 @@
           const loop = Object.assign(ac.createBufferSource(), { buffer: b, loop: true });
           loop.connect(motor).connect(ac.destination);
           loop.start();
-          // About: the water goes round without a gap (tools/sea.py), and starts silent
-          const [sea, rope] = await Promise.all([load('sea'), load('rope')]);
-          creaks = rope;
-          water = ac.createGain();
-          water.gain.value = 0;
-          const waves = Object.assign(ac.createBufferSource(), { buffer: sea, loop: true, loopStart: .15, loopEnd: 24.15 });
-          waves.connect(water).connect(ac.destination);
-          waves.start(0, .15);
         } catch { /* the reels still have their own sound */ }
       },
       shutter() {
