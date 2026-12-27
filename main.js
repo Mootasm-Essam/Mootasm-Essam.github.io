@@ -513,7 +513,7 @@
   const about = $('#about'), scene = calm ? null : makeScene($('#scene'));
   const sail = dt => {
     const b = about.getBoundingClientRect(), share = clamp(0, (Math.min(b.bottom, innerHeight) - Math.max(b.top, 0)) / innerHeight, 1); // how much of the screen is About
-    sound.sea(loud && !still && !dlg.open ? share * (innerWidth <= 760 ? 1.5 : 1) : 0); // small speakers lose the low half of the water
+    sound.sea(loud && !still && !dlg.open ? share * (innerWidth <= 760 ? .8 : 1) : 0); // softer on phones, held close: heard on his iPhone, 1.5 was too loud
     if (!scene?.seen) return;
     const leans = scene.draw(dt, clamp(0, -b.top / Math.max(1, b.height - innerHeight), 1));
     if (leans && share > .4) sound.rope();
