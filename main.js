@@ -94,6 +94,10 @@
       async wake() {
         if (ac) return ac.resume();
         ac = new AudioContext();
+        ac.resume(); // iPhones only open the sound if this is asked inside the press itself, before anything is loaded
+        const first = Object.assign(ac.createBufferSource(), { buffer: ac.createBuffer(1, 1, 22050) }); // and once something has played in it
+        first.connect(ac.destination);
+        first.start();
         if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhones: heard with the ring switch on silent too, like the films
         // About: asked for first, so it is there before the visitor is. The water goes round without a gap (tools/sea.py) and starts silent
         load('sea').then(sea => {
@@ -174,7 +178,7 @@
     const need = [...reels].filter(r => r.p.reel && !r.video).length + 2;
     while (ready.length < need) ready.push(allow(make('video', { muted: true, playsInline: true })));
   };
-  addEventListener('click', () => { if (loud) allowAll(); }, true);
+  addEventListener('click', () => { if (loud) { allowAll(); sound.wake(); } }, true); // a call or a locked screen closes the sound on iPhones: the next press opens it again
   const setSound = on => {
     loud = on;
     if (on) allowAll();
@@ -509,7 +513,7 @@
   const about = $('#about'), scene = calm ? null : makeScene($('#scene'));
   const sail = dt => {
     const b = about.getBoundingClientRect(), share = clamp(0, (Math.min(b.bottom, innerHeight) - Math.max(b.top, 0)) / innerHeight, 1); // how much of the screen is About
-    sound.sea(loud && !still && !dlg.open ? share : 0);
+    sound.sea(loud && !still && !dlg.open ? share * (innerWidth <= 760 ? 1.5 : 1) : 0); // small speakers lose the low half of the water
     if (!scene?.seen) return;
     const leans = scene.draw(dt, clamp(0, -b.top / Math.max(1, b.height - innerHeight), 1));
     if (leans && share > .4) sound.rope();
