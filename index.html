@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mootasm Essam, director of photography</title>
+<meta name="description" content="Mootasm Essam, director of photography in Egypt. Commercials, brand films, TV programmes, concerts and live events.">
+<meta name="theme-color" content="#0b0b0b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mootasm Essam, director of photography">
+<meta property="og:description" content="Commercials, TV programmes, concerts and live events in Egypt. Press play.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://mootasm-essam.github.io/">
+<meta property="og:image" content="https://mootasm-essam.github.io/about/share.jpg">
+<link rel="canonical" href="https://mootasm-essam.github.io/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b0b0b' stroke='%23dd3a1c' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Tenor+Sans&display=swap">
+<link rel="stylesheet" href="style.css">
+<noscript><style>#open, .dock { display: none; }</style></noscript>
+</head>
+<body>
+
+<!-- The opening: the eye spins, opens, and flies up to its corner -->
+<div id="open">
+  <div class="curtain"></div>
+  <button class="lens big" id="enter" type="button" aria-label="Open with sound"></button>
+  <p aria-hidden="true">Press the eye to open with sound</p>
+</div>
+
+<a class="lens brand" id="brand" href="#top" aria-label="Mootasm Essam, back to top"></a>
+<header class="bar">
+  <nav aria-label="Main">
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<div class="dock" role="group" aria-label="Sound and motion">
+  <button data-motion type="button"></button>
+  <button data-sound type="button"></button>
+</div>
+
+<main>
+  <section class="hero" id="top">
+    <canvas class="back" id="back" aria-hidden="true"></canvas>
+    <div class="title">
+      <h1>Mootasm <span>Essam</span></h1>
+      <p>Director of photography in Egypt, for commercials, TV and live events.</p>
+    </div>
+    <div class="strip" id="strip" tabindex="0" role="group" aria-label="Film strip of selected projects, use the arrow keys">
+      <ol class="film" id="film"></ol>
+    </div>
+    <div class="gate">
+      <div class="keys">
+        <button id="prev" type="button" aria-label="Previous reel"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button id="next" type="button" aria-label="Next reel"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <button class="now" id="now" type="button"><b></b><span></span></button>
+      <button class="full" id="play-showreel" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Showreel, 0:59</button>
+    </div>
+  </section>
+
+  <div class="splice" data-ribbon="wave" aria-hidden="true"></div>
+
+  <section class="work" id="work">
+    <h2>Work</h2>
+    <div class="filters" id="filters" role="group" aria-label="Filter the work"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="events" id="events">
+    <div class="intro">
+      <h2>Events</h2>
+      <p>A live event has no second take. I cover it from the first open gate to the group photo.</p>
+    </div>
+    <div class="wall" id="wall"></div>
+    <div class="halls" id="halls"></div>
+    <div class="handed">
+      <h3>What one event can leave you with</h3>
+      <ul id="handed"></ul>
+      <a class="cta" href="mailto:mootasm1315@gmail.com?subject=Event%20coverage&amp;body=Event%3A%0ADate%3A%0APlace%3A%0AWhat%20we%20need%3A%20">Send me your event date</a>
+    </div>
+  </section>
+
+  <div class="splice onto-white" data-ribbon="fall" aria-hidden="true"></div>
+
+  <section class="street" id="street">
+    <div class="intro">
+      <h2>Al Darb Al Ahmar</h2>
+      <p>One day of street photography in old Cairo, shot at a Sony event, and a short film made from the photographs alone.</p>
+      <button class="line" type="button" data-open="al-darb-al-ahmar">Watch the film, see the photographs</button>
+    </div>
+    <div class="sheet" id="sheet"></div>
+    <div class="prints" id="prints"></div>
+  </section>
+
+  <div class="splice off-white" data-ribbon="loop" aria-hidden="true"></div>
+
+  <section class="about" id="about">
+    <div class="scene" id="scene"><img src="about/still.jpg" alt="Mootasm Essam on a felucca at night, one hand on the rigging, town lights on the water behind him" loading="lazy" width="1024" height="1448"></div>
+    <div class="say">
+      <div class="part">
+        <h2>I create worlds through the lens</h2>
+        <p>Give me a brand, a stage or a street, and I’ll find the frame people stop for. I’m a director of photography with nearly seven years of commercials, TV programmes, concerts and brand films behind me.</p>
+      </div>
+      <div class="part">
+        <h3>What I can shoot for you</h3>
+        <ul class="offers">
+          <li><button type="button" data-show="ads"><b>Commercials and brand films</b><span>Fashion, beauty, food and sport, shot and cut for TV, web or vertical screens.</span></button></li>
+          <li><button type="button" data-show="film"><b>TV and film</b><span>Documentary episodes and short films, with real places and real people.</span></button></li>
+          <li><button type="button" data-to="events"><b>Events and conferences</b><span>Corporate events, summits and talks: a film, reels, interviews and photographs.</span></button></li>
+          <li><button type="button" data-show="concerts"><b>Concerts</b><span>From inside the crowd, cut to the sound of the night.</span></button></li>
+          <li><button type="button" data-show="people"><b>Photography</b><span>Campaigns, portraits and street.</span></button></li>
+        </ul>
+      </div>
+      <div class="part">
+        <h3>Shot for and with</h3>
+        <div class="roll">
+          <ul class="names" id="names">
+            <li>MetLife</li><li>Amazon</li><li>Sony</li><li>Zowie</li><li>Geekay Esports</li><li>TEDxYouth</li><li>Capital Group</li><li>The Law</li><li>Akam</li><li>Abou Ghaly</li><li>Snow City</li><li>Xtreme Land</li><li>Guzturk</li><li>Edumarket</li>
+          </ul>
+        </div>
+        <a class="cta" href="#contact">Start a project</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="splice onto-red" aria-hidden="true"></div>
+
+  <section class="contact" id="contact" data-ribbon="wind">
+    <div class="lens big" id="last" aria-hidden="true"></div>
+    <div>
+      <h2>Let’s shoot your next one</h2>
+      <p>Send me the idea, the date and the place.</p>
+      <address>
+        <a href="mailto:mootasm1315@gmail.com?subject=New%20project">mootasm1315@gmail.com</a>
+        <a href="tel:+201271636203">+20 127 163 6203</a>
+        <a href="https://wa.me/201271636203" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="https://linkedin.com/in/mootasmessam" target="_blank" rel="noopener">LinkedIn</a>
+      </address>
+    </div>
+  </section>
+</main>
+
+<dialog id="show" aria-labelledby="show-title">
+  <div class="top">
+    <button id="show-next" class="line" type="button">Next project</button>
+    <div class="keys">
+      <button data-sound type="button"></button>
+      <button id="show-close" type="button" aria-label="Close project"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </div>
+  <div class="inside" id="inside"></div>
+</dialog>
+
+<script src="work.js"></script>
+<script src="scene.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
